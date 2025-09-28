@@ -28,8 +28,23 @@ export default function Chat({roomId}: {roomId: string}) {
     }
 
     useEffect(() => {
+        const message = JSON.stringify({
+            type: "join",
+            payload: {
+                roomId
+            }
+        })
+        if(socket) {
+            if(socket.readyState == WebSocket.OPEN) socket.send(message);
+            else {
+                socket.onopen = () => {
+                    socket.send(message);
+                }
+            }
+        }
         if(socket) {
             socket.onmessage = (e) => {
+                if(e.data == roomId) return;
                 setMessages(m => [...m, e.data]);
             }
         }
@@ -37,7 +52,7 @@ export default function Chat({roomId}: {roomId: string}) {
 
     return <div className="flex flex-col bg-gradient-to-b from-white to-blue-100 h-screen w-full px-6">
         {/* Messages Section */}
-        <div>
+        <div className="overflow-y-scroll">
             {
                 messages?.map((message, id) => (
                     <div key={id} className="bg-blue-400 text-black px-4 py-2 rounded-lg my-4 max-w-fit">
